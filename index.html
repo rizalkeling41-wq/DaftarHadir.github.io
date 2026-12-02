@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar Hadir Kelas X DKV - SMK Budi Murni 2 Jakarta (2026/2027)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- ExcelJS & FileSaver untuk Ekspor Excel (.xlsx) dengan Styling Penuh -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e3a5f',
+              900: '#10243e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+    }
+    /* Custom Scrollbar untuk Tabel Absensi */
+    .table-container::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+    .table-container::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 6px;
+    }
+    .table-container::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 6px;
+    }
+    .table-container::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    /* Sticky Columns */
+    .sticky-no {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+    }
+    .sticky-nis {
+      position: sticky;
+      left: 44px;
+      z-index: 20;
+    }
+    .sticky-nama {
+      position: sticky;
+      left: 114px;
+      z-index: 20;
+      box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.14);
+    }
+    thead th.sticky-no,
+    thead th.sticky-nis,
+    thead th.sticky-nama {
+      z-index: 30;
+    }
+    /* Animasi sel saat diklik */
+    .att-cell {
+      transition: transform 0.08s ease, background-color 0.12s ease;
+      user-select: none;
+    }
+    .att-cell:active {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast / Message Notification (Pengganti alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Official School Banner -->
+  <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-slate-900 text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Identitas Sekolah -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-400 text-navy-900 flex items-center justify-center font-extrabold text-lg sm:text-xl shadow-md shrink-0 border-2 border-amber-200">
+            BM2
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded-full">
+                Tahun Ajaran 2026/2027
+              </span>
+              <span class="px-2.5 py-0.5 text-[11px] font-semibold bg-sky-400/20 text-sky-200 border border-sky-400/30 rounded-full">
+                Kelas X DKV (Desain Komunikasi Visual)
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight mt-1 text-white">
+              SMK BUDI MURNI 2 JAKARTA
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Jl. Puri Kembangan No. 2, Jakarta Barat &bull; Sistem Presensi Digital &amp; Ekspor Excel Resmi
+            </p>
+          </div>
+        </div>
+
+        <!-- Tombol Ekspor Utama -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="openAnnualModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold border border-slate-500/50 transition shadow-sm cursor-pointer">
+            <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Rekap Tahunan</span>
+          </button>
+
+          <button onclick="exportMonthlyExcel()" id="btn-export-month" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-950/40 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download Excel Bulan Ini (.xlsx)</span>
+          </button>
+
+          <button onclick="exportAnnualExcel()" id="btn-export-year" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-navy-900 text-xs sm:text-sm font-bold shadow-md transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            </svg>
+            <span>Download 13 Bulan (.xlsx)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Baris 1: Pengaturan Identitas Kelas & Navigasi 13 Bulan -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Pilih Bulan -->
+        <div>
+          <label for="month-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+            Periode Bulan (Jul 2026 - Jul 2027)
+          </label>
+          <select id="month-select" onchange="changeMonth(this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white transition">
+          </select>
+        </div>
+
+        <!-- Wali Kelas / Guru -->
+        <div>
+          <label for="teacher-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+            Wali Kelas / Guru Pengampu
+          </label>
+          <input type="text" id="teacher-input" value="Mochamad Rizal, M.Pd." oninput="saveMeta()" placeholder="Nama Guru / Wali Kelas" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white transition" />
+        </div>
+
+        <!-- Mata Pelajaran / Keterangan -->
+        <div>
+          <label for="subject-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+            Mata Pelajaran / Kategori Presensi
+          </label>
+          <input type="text" id="subject-input" value="Presensi Harian Kelas / Dasar-Dasar DKV" oninput="saveMeta()" placeholder="Contoh: Dasar-Dasar DKV" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white transition" />
+        </div>
+
+        <!-- Pencarian Siswa -->
+        <div>
+          <label for="search-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+            Cari Nama / NIS Siswa
+          </label>
+          <div class="relative">
+            <input type="text" id="search-input" oninput="renderTable()" placeholder="Ketik nama atau NIS..." class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white transition" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Pil Cepat 13 Bulan -->
+      <div class="pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-500">Pilih Cepat Bulan:</span>
+          <span id="calendar-info-badge" class="text-xs font-semibold text-navy-800 bg-slate-100 px-2.5 py-0.5 rounded-lg"></span>
+        </div>
+        <div id="month-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        </div>
+      </div>
+    </section>
+
+    <!-- Baris 2: Kartu Statistik Real-time Bulan Aktif -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500">Jumlah Siswa</p>
+        <p id="stat-students" class="text-2xl font-extrabold text-navy-900 mt-1">28</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Kelas X DKV</p>
+      </div>
+      <div class="bg-emerald-50/80 rounded-2xl p-3.5 border border-emerald-200 shadow-sm">
+        <p class="text-xs font-bold text-emerald-700">Total Hadir (H)</p>
+        <p id="stat-h" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+        <p class="text-[11px] text-emerald-600/80 mt-0.5">Kehadiran tercatat</p>
+      </div>
+      <div class="bg-amber-50/80 rounded-2xl p-3.5 border border-amber-200 shadow-sm">
+        <p class="text-xs font-bold text-amber-700">Total Sakit (S)</p>
+        <p id="stat-s" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        <p class="text-[11px] text-amber-600/80 mt-0.5">Keterangan sakit</p>
+      </div>
+      <div class="bg-sky-50/80 rounded-2xl p-3.5 border border-sky-200 shadow-sm">
+        <p class="text-xs font-bold text-sky-700">Total Izin (I)</p>
+        <p id="stat-i" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
+        <p class="text-[11px] text-sky-600/80 mt-0.5">Izin resmi</p>
+      </div>
+      <div class="bg-rose-50/80 rounded-2xl p-3.5 border border-rose-200 shadow-sm">
+        <p class="text-xs font-bold text-rose-700">Total Alpha (A)</p>
+        <p id="stat-a" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+        <p class="text-[11px] text-rose-600/80 mt-0.5">Tanpa keterangan</p>
+      </div>
+      <div class="bg-navy-900 rounded-2xl p-3.5 border border-navy-800 shadow-sm text-white">
+        <p class="text-xs font-semibold text-slate-300">Rata-rata Kehadiran</p>
+        <p id="stat-pct" class="text-2xl font-extrabold text-amber-400 mt-1">0.0%</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Bulan aktif</p>
+      </div>
+    </section>
+
+    <!-- Baris 3: Toolbar Aksi Cepat & Panduan Klik -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:px-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Legenda & Mode Klik -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-bold text-slate-700 mr-1">Mode Klik Sel:</span>
+        <button onclick="setQuickBrush('CYCLE')" id="brush-CYCLE" class="brush-btn px-2.5 py-1.5 rounded-lg font-bold border transition cursor-pointer bg-navy-900 text-white border-navy-900">
+          Siklus (- &rarr; H &rarr; S &rarr; I &rarr; A)
+        </button>
+        <button onclick="setQuickBrush('H')" id="brush-H" class="brush-btn px-2.5 py-1.5 rounded-lg font-bold border transition cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100">
+          Kuas: H (Hadir)
+        </button>
+        <button onclick="setQuickBrush('S')" id="brush-S" class="brush-btn px-2.5 py-1.5 rounded-lg font-bold border transition cursor-pointer bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100">
+          Kuas: S (Sakit)
+        </button>
+        <button onclick="setQuickBrush('I')" id="brush-I" class="brush-btn px-2.5 py-1.5 rounded-lg font-bold border transition cursor-pointer bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100">
+          Kuas: I (Izin)
+        </button>
+        <button onclick="setQuickBrush('A')" id="brush-A" class="brush-btn px-2.5 py-1.5 rounded-lg font-bold border transition cursor-pointer bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100">
+          Kuas: A (Alpha)
+        </button>
+        <button onclick="setQuickBrush('')" id="brush-EMPTY" class="brush-btn px-2.5 py-1.5 rounded-lg font-bold border transition cursor-pointer bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
+          Hapus (-)
+        </button>
+      </div>
+
+      <!-- Aksi Massal & Kelola Siswa -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="fillAllWeekdaysHadir()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition cursor-pointer">
+          Isi Hadir Hari Efektif (Sen-Jum)
+        </button>
+        <button onclick="openConfirmModal('reset-month')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer">
+          Reset Bulan Ini
+        </button>
+        <button onclick="openStudentModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition cursor-pointer">
+          + Kelola Siswa
+        </button>
+      </div>
+    </section>
+
+    <!-- Baris 4: Tabel Utama Daftar Hadir -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="flex items-center gap-3">
+          <span class="font-bold text-navy-900" id="table-month-title">Daftar Hadir - Juli 2026</span>
+          <span class="hidden sm:inline text-slate-400">|</span>
+          <span class="hidden sm:inline">Klik header tanggal <strong>(✓)</strong> untuk menandai semua siswa <strong>Hadir</strong> pada tanggal tersebut.</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Sabtu</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-200 inline-block"></span> Minggu (Libur)</span>
+        </div>
+      </div>
+
+      <div class="table-container overflow-x-auto max-h-[68vh] relative">
+        <table class="w-full border-collapse text-xs" id="attendance-table">
+          <thead id="attendance-thead" class="sticky top-0 z-30">
+          </thead>
+          <tbody id="attendance-tbody" class="divide-y divide-slate-200">
+          </tbody>
+          <tfoot id="attendance-tfoot" class="sticky bottom-0 z-20 bg-slate-100 font-bold border-t-2 border-slate-300">
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-center text-xs text-slate-500 mt-auto">
+    SMK Budi Murni 2 Jakarta &bull; Administrasi Presensi Kelas X DKV Tahun Ajaran 2026/2027 &bull; Data tersimpan otomatis di browser Anda.
+  </footer>
+
+  <!-- Modal Rekap Tahunan (Juli 2026 - Juli 2027) -->
+  <div id="annual-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold">Rekapitulasi Kehadiran Tahunan (Juli 2026 - Juli 2027)</h2>
+          <p class="text-xs text-slate-300">Kelas X DKV &bull; SMK Budi Murni 2 Jakarta</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportAnnualExcel()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-900 text-xs font-bold transition cursor-pointer">
+            Download Excel 13 Bulan (.xlsx)
+          </button>
+          <button onclick="closeAnnualModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="p-4 overflow-auto flex-1">
+        <table class="w-full border-collapse text-xs" id="annual-table">
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Siswa (Tambah / Edit / Hapus) -->
+  <div id="student-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold">Kelola Data Siswa Kelas X DKV</h2>
+          <p class="text-xs text-slate-300">Tambah siswa baru atau ubah NIS/Nama siswa</p>
+        </div>
+        <button onclick="closeStudentModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Form Tambah Siswa -->
+      <form onsubmit="addStudent(event)" class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-2.5">
+        <input type="text" id="new-nis" required placeholder="NIS (cth: 7434)" class="sm:w-32 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        <input type="text" id="new-name" required placeholder="Nama Lengkap Siswa" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+          + Tambah Siswa
+        </button>
+      </form>
+
+      <!-- Daftar Siswa -->
+      <div class="p-4 overflow-y-auto flex-1 space-y-2" id="student-list-container">
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Custom (Pengganti confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Konfirmasi Tindakan</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+          Batal
+        </button>
+        <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA MASTER 28 SISWA KELAS X DKV SMK BUDI MURNI 2 JAKARTA
+    // =========================================================================
+    const INITIAL_STUDENTS = [
+      { id: 's1', nis: '7405', name: 'Albar Arrouf Robbani' },
+      { id: 's2', nis: '7406', name: 'Angelica Christy Purba' },
+      { id: 's3', nis: '7407', name: 'Angelyn Bella Rosa Naftali Sutanto' },
+      { id: 's4', nis: '7408', name: 'Anthonius Ferdinan Sohilait' },
+      { id: 's5', nis: '7409', name: 'April Aulia Husna' },
+      { id: 's6', nis: '7410', name: 'Aulia Hashifa' },
+      { id: 's7', nis: '7411', name: 'Davina Vallencia' },
+      { id: 's8', nis: '7412', name: 'Dinda Wita Istiqomah' },
+      { id: 's9', nis: '7413', name: 'Ellena Chrysanti Hermanata' },
+      { id: 's10', nis: '7414', name: 'Fadheliansyah Fahlevi' },
+      { id: 's11', nis: '7415', name: 'Fadillah Adi Sutisna' },
+      { id: 's12', nis: '7416', name: 'Fariz Al Fatih' },
+      { id: 's13', nis: '7417', name: 'Frederic Sisokhi Gea' },
+      { id: 's14', nis: '7418', name: 'Hana Zefanya Tiurma Sinaga' },
+      { id: 's15', nis: '7419', name: 'Kharisa Meidina Panjaitan' },
+      { id: 's16', nis: '7420', name: 'Kirana Puspa Valencia' },
+      { id: 's17', nis: '7421', name: 'Mikhael Syafa Briansyah' },
+      { id: 's18', nis: '7422', name: 'Muhamad Ardha Billi Hermansyah' },
+      { id: 's19', nis: '7423', name: 'Muhammad Chairunnazib' },
+      { id: 's20', nis: '7425', name: 'Muhammad Syahrul Roji' },
+      { id: 's21', nis: '7426', name: 'Muhammad Yazid Ibrahim' },
+      { id: 's22', nis: '7427', name: 'Nadia Aulia Zaky' },
+      { id: 's23', nis: '7428', name: 'Nirwan Agustian' },
+      { id: 's24', nis: '7429', name: 'Raka Aditya Chandra' },
+      { id: 's25', nis: '7430', name: 'Realina Derron Arganita' },
+      { id: 's26', nis: '7431', name: 'Risma Siti Nur Khotijah' },
+      { id: 's27', nis: '7432', name: 'Siti Humairoh' },
+      { id: 's28', nis: '7433', name: 'Theresia Angela Kartika' }
+    ];
+
+    // Daftar 13 Bulan: Juli 2026 s.d. Juli 2027
+    const MONTHS_PERIOD = [
+      { key: '2026-07', year: 2026, month: 6, label: 'Juli 2026', shortLabel: 'Jul 26', semester: 'Ganjil 2026/2027' },
+      { key: '2026-08', year: 2026, month: 7, label: 'Agustus 2026', shortLabel: 'Ags 26', semester: 'Ganjil 2026/2027' },
+      { key: '2026-09', year: 2026, month: 8, label: 'September 2026', shortLabel: 'Sep 26', semester: 'Ganjil 2026/2027' },
+      { key: '2026-10', year: 2026, month: 9, label: 'Oktober 2026', shortLabel: 'Okt 26', semester: 'Ganjil 2026/2027' },
+      { key: '2026-11', year: 2026, month: 10, label: 'November 2026', shortLabel: 'Nov 26', semester: 'Ganjil 2026/2027' },
+      { key: '2026-12', year: 2026, month: 11, label: 'Desember 2026', shortLabel: 'Des 26', semester: 'Ganjil 2026/2027' },
+      { key: '2027-01', year: 2027, month: 0, label: 'Januari 2027', shortLabel: 'Jan 27', semester: 'Genap 2026/2027' },
+      { key: '2027-02', year: 2027, month: 1, label: 'Februari 2027', shortLabel: 'Feb 27', semester: 'Genap 2026/2027' },
+      { key: '2027-03', year: 2027, month: 2, label: 'Maret 2027', shortLabel: 'Mar 27', semester: 'Genap 2026/2027' },
+      { key: '2027-04', year: 2027, month: 3, label: 'April 2027', shortLabel: 'Apr 27', semester: 'Genap 2026/2027' },
+      { key: '2027-05', year: 2027, month: 4, label: 'Mei 2027', shortLabel: 'Mei 27', semester: 'Genap 2026/2027' },
+      { key: '2027-06', year: 2027, month: 5, label: 'Juni 2027', shortLabel: 'Jun 27', semester: 'Genap 2026/2027' },
+      { key: '2027-07', year: 2027, month: 6, label: 'Juli 2027', shortLabel: 'Jul 27', semester: 'Tahun Ajaran Baru 2027/2028' }
+    ];
+
+    const DAY_NAMES_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const STATUS_CYCLE = ['', 'H', 'S', 'I', 'A'];
+    const STORAGE_KEY = 'smk_bm2_x_dkv_attendance_2026_2027_v1';
+
+    // =========================================================================
+    // 2. STATE APLIKASI & PENYIMPANAN LOCALSTORAGE
+    // =========================================================================
+    let appState = {
+      currentMonthKey: '2026-07',
+      quickBrush: 'CYCLE', // 'CYCLE' | 'H' | 'S' | 'I' | 'A' | ''
+      meta: {
+        teacher: 'Mochamad Rizal, M.Pd.',
+        subject: 'Presensi Harian Kelas / Dasar-Dasar DKV'
+      },
+      students: JSON.parse(JSON.stringify(INITIAL_STUDENTS)),
+      // attendance[monthKey][studentId][dayNumber] = 'H' | 'S' | 'I' | 'A'
+      attendance: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.students && Array.isArray(parsed.students)) {
+            appState.students = parsed.students;
+          }
+          if (parsed.attendance && typeof parsed.attendance === 'object') {
+            appState.attendance = parsed.attendance;
+          }
+          if (parsed.meta) {
+            appState.meta = { ...appState.meta, ...parsed.meta };
+          }
+          if (parsed.currentMonthKey && MONTHS_PERIOD.some(m => m.key === parsed.currentMonthKey)) {
+            appState.currentMonthKey = parsed.currentMonthKey;
+          }
+        }
+      } catch (err) {
+        console.error('Gagal memuat data tersimpan:', err);
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Gagal menyimpan ke browser (penyimpanan penuh).', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 3. UTILITAS KALENDER & DATA
+    // =========================================================================
+    function getMonthObj(monthKey) {
+      return MONTHS_PERIOD.find(m => m.key === monthKey) || MONTHS_PERIOD[0];
+    }
+
+    function getDaysInMonth(year, monthIndex) {
+      const totalDays = new Date(year, monthIndex + 1, 0).getDate();
+      const days = [];
+      for (let d = 1; d <= totalDays; d++) {
+        const dateObj = new Date(year, monthIndex, d);
+        const dayOfWeek = dateObj.getDay(); // 0 = Minggu, 6 = Sabtu
+        days.push({
+          day: d,
+          dayOfWeek,
+          dayName: DAY_NAMES_SHORT[dayOfWeek],
+          isSunday: dayOfWeek === 0,
+          isSaturday: dayOfWeek === 6
+        });
+      }
+      return days;
+    }
+
+    function getStatus(monthKey, studentId, day) {
+      return appState.attendance?.[monthKey]?.[studentId]?.[day] || '';
+    }
+
+    function setStatus(monthKey, studentId, day, value) {
+      if (!appState.attendance[monthKey]) appState.attendance[monthKey] = {};
+      if (!appState.attendance[monthKey][studentId]) appState.attendance[monthKey][studentId] = {};
+      if (value === '') {
+        delete appState.attendance[monthKey][studentId][day];
+      } else {
+        appState.attendance[monthKey][studentId][day] = value;
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDER UI (NAVIGASI BULAN, TABEL ABSENSI, STATISTIK)
+    // =========================================================================
+    function initUI() {
+      loadState();
+      document.getElementById('teacher-input').value = appState.meta.teacher;
+      document.getElementById('subject-input').value = appState.meta.subject;
+
+      // Isi Dropdown Bulan
+      const selectEl = document.getElementById('month-select');
+      selectEl.innerHTML = MONTHS_PERIOD.map(m =>
+        `<option value="${m.key}" ${m.key === appState.currentMonthKey ? 'selected' : ''}>${m.label} (${m.semester})</option>`
+      ).join('');
+
+      renderMonthPills();
+      renderTable();
+    }
+
+    function renderMonthPills() {
+      const container = document.getElementById('month-pills');
+      container.innerHTML = MONTHS_PERIOD.map(m => {
+        const active = m.key === appState.currentMonthKey;
+        const hasData = appState.attendance[m.key] && Object.values(appState.attendance[m.key]).some(stu => Object.keys(stu).length > 0);
+        return `
+          <button onclick="changeMonth('${m.key}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer border
+            ${active
+              ? 'bg-navy-900 text-white border-navy-900 shadow-xs'
+              : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
+            <span>${m.shortLabel}</span>
+            ${hasData ? `<span class="w-2 h-2 rounded-full ${active ? 'bg-amber-400' : 'bg-emerald-500'}" title="Sudah ada data presensi"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function changeMonth(monthKey) {
+      appState.currentMonthKey = monthKey;
+      document.getElementById('month-select').value = monthKey;
+      persistState();
+      renderMonthPills();
+      renderTable();
+    }
+
+    function saveMeta() {
+      appState.meta.teacher = document.getElementById('teacher-input').value;
+      appState.meta.subject = document.getElementById('subject-input').value;
+      persistState();
+    }
+
+    function setQuickBrush(mode) {
+      appState.quickBrush = mode;
+      document.querySelectorAll('.brush-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-offset-1', 'ring-navy-800');
+      });
+      const activeId = mode === '' ? 'brush-EMPTY' : `brush-${mode}`;
+      const activeEl = document.getElementById(activeId);
+      if (activeEl) {
+        activeEl.classList.add('ring-2', 'ring-offset-1', 'ring-navy-800');
+      }
+    }
+
+    function getBadgeStyle(status) {
+      switch (status) {
+        case 'H': return 'bg-emerald-500 text-white font-extrabold shadow-2xs';
+        case 'S': return 'bg-amber-400 text-slate-900 font-extrabold shadow-2xs';
+        case 'I': return 'bg-sky-500 text-white font-extrabold shadow-2xs';
+        case 'A': return 'bg-rose-500 text-white font-extrabold shadow-2xs';
+        default: return 'text-slate-300 hover:bg-slate-200/70';
+      }
+    }
+
+    function renderTable() {
+      const mObj = getMonthObj(appState.currentMonthKey);
+      const days = getDaysInMonth(mObj.year, mObj.month);
+      const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+
+      const filteredStudents = appState.students.filter(s =>
+        s.name.toLowerCase().includes(searchQuery) || s.nis.toLowerCase().includes(searchQuery)
+      );
+
+      // Update info header tabel
+      const effectiveDaysCount = days.filter(d => !d.isSunday && !d.isSaturday).length;
+      document.getElementById('table-month-title').textContent = `Daftar Hadir - ${mObj.label} (${mObj.semester})`;
+      document.getElementById('calendar-info-badge').textContent = `${days.length} Hari Kalender (${effectiveDaysCount} Hari Sen-Jum)`;
+
+      // 1. RENDER THEAD
+      const thead = document.getElementById('attendance-thead');
+      let headRow1 = `
+        <tr class="bg-navy-900 text-white">
+          <th rowspan="2" class="sticky-no bg-navy-900 border border-slate-700 px-2 py-2.5 text-center w-[44px] min-w-[44px]">No</th>
+          <th rowspan="2" class="sticky-nis bg-navy-900 border border-slate-700 px-2 py-2.5 text-center w-[70px] min-w-[70px]">NIS</th>
+          <th rowspan="2" class="sticky-nama bg-navy-900 border border-slate-700 px-3 py-2.5 text-left min-w-[235px]">Nama Lengkap Siswa</th>
+      `;
+
+      days.forEach(d => {
+        let thBg = 'bg-navy-800';
+        if (d.isSunday) thBg = 'bg-rose-800';
+        else if (d.isSaturday) thBg = 'bg-slate-700';
+
+        headRow1 += `
+          <th class="${thBg} border border-slate-700 px-1 py-1.5 text-center min-w-[34px] w-[34px]">
+            <div class="text-[11px] font-extrabold leading-tight">${d.day}</div>
+            <div class="text-[9px] font-medium opacity-85">${d.dayName}</div>
+          </th>
+        `;
+      });
+
+      headRow1 += `
+          <th colspan="5" class="bg-slate-800 border border-slate-700 px-2 py-1.5 text-center font-extrabold text-amber-300">
+            Rekap Bulanan
+          </th>
+        </tr>
+      `;
+
+      // Baris ke-2 thead: tombol aksi cepat per tanggal + subheader H, S, I, A, %
+      let headRow2 = `<tr class="bg-slate-800 text-slate-200">`;
+      days.forEach(d => {
+        let btnBg = d.isSunday ? 'bg-rose-950/70 text-rose-300' : (d.isSaturday ? 'bg-slate-700/80 text-slate-300' : 'bg-slate-800 text-emerald-300 hover:bg-emerald-700 hover:text-white');
+        headRow2 += `
+          <th class="border border-slate-700 p-0.5 text-center ${btnBg}">
+            <button onclick="toggleColumnHadir(${d.day})" title="Tandai semua siswa Hadir / Kosongkan tanggal ${d.day} ${mObj.label}" class="w-full py-0.5 text-[10px] font-bold rounded cursor-pointer transition">
+              ✓
+            </button>
+          </th>
+        `;
+      });
+
+      headRow2 += `
+          <th class="border border-slate-700 px-2 py-1 text-center bg-emerald-900 text-emerald-200 min-w-[36px]">H</th>
+          <th class="border border-slate-700 px-2 py-1 text-center bg-amber-900 text-amber-200 min-w-[36px]">S</th>
+          <th class="border border-slate-700 px-2 py-1 text-center bg-sky-900 text-sky-200 min-w-[36px]">I</th>
+          <th class="border border-slate-700 px-2 py-1 text-center bg-rose-900 text-rose-200 min-w-[36px]">A</th>
+          <th class="border border-slate-700 px-2 py-1 text-center bg-slate-900 text-amber-300 min-w-[52px]">%</th>
+        </tr>
+      `;
+      thead.innerHTML = headRow1 + headRow2;
+
+      // 2. RENDER TBODY
+      const tbody = document.getElementById('attendance-tbody');
+      const dailyTotals = {};
+      days.forEach(d => { dailyTotals[d.day] = 0; });
+
+      let grandH = 0, grandS = 0, grandI = 0, grandA = 0;
+
+      if (filteredStudents.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${days.length + 8}" class="py-10 text-center text-slate-500 font-medium">
+              Tidak ada siswa yang cocok dengan pencarian "<strong>${searchQuery}</strong>".
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filteredStudents.map((stu, idx) => {
+          const originalIndex = appState.students.findIndex(item => item.id === stu.id) + 1;
+          const rowBg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+          let countH = 0, countS = 0, countI = 0, countA = 0;
+
+          let cellsHtml = '';
+          days.forEach(d => {
+            const val = getStatus(mObj.key, stu.id, d.day);
+            if (val === 'H') { countH++; dailyTotals[d.day]++; }
+            else if (val === 'S') countS++;
+            else if (val === 'I') countI++;
+            else if (val === 'A') countA++;
+
+            let cellBg = '';
+            if (d.isSunday) cellBg = 'bg-rose-50/90';
+            else if (d.isSaturday) cellBg = 'bg-slate-100/90';
+
+            cellsHtml += `
+              <td onclick="handleCellClick('${stu.id}', ${d.day})"
+                  class="att-cell border border-slate-200 p-0.5 text-center cursor-pointer ${cellBg}">
+                <div class="w-7 h-7 mx-auto rounded-lg flex items-center justify-center text-[11px] ${getBadgeStyle(val)}">
+                  ${val || '&bull;'}
+                </div>
+              </td>
+            `;
+          });
+
+          grandH += countH;
+          grandS += countS;
+          grandI += countI;
+          grandA += countA;
+
+          const totalRecorded = countH + countS + countI + countA;
+          const pct = totalRecorded > 0 ? ((countH / totalRecorded) * 100).toFixed(0) : 0;
+          const pctColor = totalRecorded === 0 ? 'text-slate-400' : (pct >= 85 ? 'text-emerald-700' : (pct >= 70 ? 'text-amber-600' : 'text-rose-600'));
+
+          return `
+            <tr class="${rowBg} hover:bg-sky-50/50 transition-colors">
+              <td class="sticky-no ${rowBg} border border-slate-200 px-2 py-1.5 text-center font-semibold text-slate-600">${originalIndex}</td>
+              <td class="sticky-nis ${rowBg} border border-slate-200 px-2 py-1.5 text-center font-mono text-[11px] text-slate-600">${stu.nis}</td>
+              <td class="sticky-nama ${rowBg} border border-slate-200 px-3 py-1.5 font-semibold text-slate-800 whitespace-nowrap">${stu.name}</td>
+              ${cellsHtml}
+              <td class="border border-slate-200 px-1.5 py-1.5 text-center font-bold text-emerald-700 bg-emerald-50/50">${countH}</td>
+              <td class="border border-slate-200 px-1.5 py-1.5 text-center font-bold text-amber-700 bg-amber-50/50">${countS}</td>
+              <td class="border border-slate-200 px-1.5 py-1.5 text-center font-bold text-sky-700 bg-sky-50/50">${countI}</td>
+              <td class="border border-slate-200 px-1.5 py-1.5 text-center font-bold text-rose-700 bg-rose-50/50">${countA}</td>
+              <td class="border border-slate-200 px-1.5 py-1.5 text-center font-extrabold ${pctColor}">${totalRecorded > 0 ? pct + '%' : '-'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 3. RENDER TFOOT (Total Hadir Per Tanggal)
+      const tfoot = document.getElementById('attendance-tfoot');
+      let footCells = `
+        <tr>
+          <td colspan="3" class="sticky-no bg-slate-200 border border-slate-300 px-3 py-2 text-right font-extrabold text-navy-900">
+            Total Siswa Hadir (H) Per Tanggal
+          </td>
+      `;
+      days.forEach(d => {
+        const count = dailyTotals[d.day] || 0;
+        let bg = d.isSunday ? 'bg-rose-100 text-rose-800' : (d.isSaturday ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-navy-900');
+        footCells += `<td class="border border-slate-300 px-1 py-2 text-center ${bg}">${count > 0 ? count : '-'}</td>`;
+      });
+
+      const totalAll = grandH + grandS + grandI + grandA;
+      const avgPct = totalAll > 0 ? ((grandH / totalAll) * 100).toFixed(1) : '0.0';
+
+      footCells += `
+          <td class="border border-slate-300 px-1.5 py-2 text-center bg-emerald-100 text-emerald-900">${grandH}</td>
+          <td class="border border-slate-300 px-1.5 py-2 text-center bg-amber-100 text-amber-900">${grandS}</td>
+          <td class="border border-slate-300 px-1.5 py-2 text-center bg-sky-100 text-sky-900">${grandI}</td>
+          <td class="border border-slate-300 px-1.5 py-2 text-center bg-rose-100 text-rose-900">${grandA}</td>
+          <td class="border border-slate-300 px-1.5 py-2 text-center bg-navy-900 text-amber-300">${avgPct}%</td>
+        </tr>
+      `;
+      tfoot.innerHTML = footCells;
+
+      // Update Kartu Statistik Atas (Selalu hitung seluruh siswa pada bulan aktif)
+      updateTopStats();
+    }
+
+    function updateTopStats() {
+      const mObj = getMonthObj(appState.currentMonthKey);
+      const days = getDaysInMonth(mObj.year, mObj.month);
+      let h = 0, s = 0, i = 0, a = 0;
+
+      appState.students.forEach(stu => {
+        days.forEach(d => {
+          const val = getStatus(mObj.key, stu.id, d.day);
+          if (val === 'H') h++;
+          else if (val === 'S') s++;
+          else if (val === 'I') i++;
+          else if (val === 'A') a++;
+        });
+      });
+
+      const total = h + s + i + a;
+      const pct = total > 0 ? ((h / total) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('stat-students').textContent = appState.students.length;
+      document.getElementById('stat-h').textContent = h;
+      document.getElementById('stat-s').textContent = s;
+      document.getElementById('stat-i').textContent = i;
+      document.getElementById('stat-a').textContent = a;
+      document.getElementById('stat-pct').textContent = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 5. INTERAKSI INPUT PRESENSI & AKSI MASSAL
+    // =========================================================================
+    function handleCellClick(studentId, day) {
+      const mKey = appState.currentMonthKey;
+      const currentVal = getStatus(mKey, studentId, day);
+      let nextVal = '';
+
+      if (appState.quickBrush === 'CYCLE') {
+        const idx = STATUS_CYCLE.indexOf(currentVal);
+        nextVal = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+      } else {
+        // Jika sama dengan brush aktif, toggle ke kosong; jika berbeda, set sesuai brush
+        nextVal = (currentVal === appState.quickBrush) ? '' : appState.quickBrush;
+      }
+
+      setStatus(mKey, studentId, day, nextVal);
+      persistState();
+      renderMonthPills();
+      renderTable();
+    }
+
+    function toggleColumnHadir(day) {
+      const mObj = getMonthObj(appState.currentMonthKey);
+      const allAlreadyH = appState.students.every(stu => getStatus(mObj.key, stu.id, day) === 'H');
+      const targetStatus = allAlreadyH ? '' : 'H';
+
+      appState.students.forEach(stu => {
+        setStatus(mObj.key, stu.id, day, targetStatus);
+      });
+
+      persistState();
+      renderMonthPills();
+      renderTable();
+      showToast(
+        targetStatus === 'H'
+          ? `Semua siswa ditandai Hadir (H) pada ${day} ${mObj.label}.`
+          : `Presensi tanggal ${day} ${mObj.label} dikosongkan.`,
+        'success'
+      );
+    }
+
+    function fillAllWeekdaysHadir() {
+      const mObj = getMonthObj(appState.currentMonthKey);
+      const days = getDaysInMonth(mObj.year, mObj.month);
+      let filledCount = 0;
+
+      days.forEach(d => {
+        if (!d.isSunday && !d.isSaturday) {
+          appState.students.forEach(stu => {
+            if (!getStatus(mObj.key, stu.id, d.day)) {
+              setStatus(mObj.key, stu.id, d.day, 'H');
+              filledCount++;
+            }
+          });
+        }
+      });
+
+      persistState();
+      renderMonthPills();
+      renderTable();
+      showToast(`Berhasil mengisi ${filledCount} sel kosong pada hari efektif (Senin-Jumat) dengan status Hadir (H).`, 'success');
+    }
+
+    // =========================================================================
+    // 6. MODAL KONFIRMASI, REKAP TAHUNAN & KELOLA SISWA
+    // =========================================================================
+    function openConfirmModal(actionType, payload = null) {
+      const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-title');
+      const msgEl = document.getElementById('confirm-message');
+      const yesBtn = document.getElementById('confirm-yes-btn');
+
+      if (actionType === 'reset-month') {
+        const mObj = getMonthObj(appState.currentMonthKey);
+        titleEl.textContent = `Reset Data Bulan ${mObj.label}?`;
+        msgEl.textContent = `Semua catatan presensi (H, S, I, A) pada bulan ${mObj.label} akan dihapus permanen. Data bulan lain tetap aman.`;
+        yesBtn.onclick = () => {
+          delete appState.attendance[mObj.key];
+          persistState();
+          renderMonthPills();
+          renderTable();
+          closeConfirmModal();
+          showToast(`Data presensi bulan ${mObj.label} telah direset.`, 'info');
+        };
+      } else if (actionType === 'delete-student') {
+        const stu = appState.students.find(s => s.id === payload);
+        titleEl.textContent = 'Hapus Data Siswa?';
+        msgEl.textContent = `Siswa "${stu?.name}" (${stu?.nis}) akan dihapus dari daftar kelas X DKV.`;
+        yesBtn.onclick = () => {
+          appState.students = appState.students.filter(s => s.id !== payload);
+          persistState();
+          renderStudentListModal();
+          renderTable();
+          closeConfirmModal();
+          showToast('Siswa berhasil dihapus.', 'info');
+        };
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Modal Rekap Tahunan
+    function openAnnualModal() {
+      const modal = document.getElementById('annual-modal');
+      const table = document.getElementById('annual-table');
+
+      let html = `
+        <thead class="bg-navy-900 text-white sticky top-0">
+          <tr>
+            <th class="border border-slate-700 px-2 py-2 text-center">No</th>
+            <th class="border border-slate-700 px-2 py-2 text-center">NIS</th>
+            <th class="border border-slate-700 px-3 py-2 text-left min-w-[210px]">Nama Lengkap Siswa</th>
+            ${MONTHS_PERIOD.map(m => `<th class="border border-slate-700 px-2 py-2 text-center whitespace-nowrap">${m.shortLabel}</th>`).join('')}
+            <th class="border border-slate-700 px-2 py-2 text-center bg-emerald-800">Total H</th>
+            <th class="border border-slate-700 px-2 py-2 text-center bg-amber-800">Total S</th>
+            <th class="border border-slate-700 px-2 py-2 text-center bg-sky-800">Total I</th>
+            <th class="border border-slate-700 px-2 py-2 text-center bg-rose-800">Total A</th>
+            <th class="border border-slate-700 px-2 py-2 text-center bg-slate-800 text-amber-300">% Hadir</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+      `;
+
+      appState.students.forEach((stu, idx) => {
+        let totH = 0, totS = 0, totI = 0, totA = 0;
+        const monthCells = MONTHS_PERIOD.map(m => {
+          const days = getDaysInMonth(m.year, m.month);
+          let mH = 0, mTot = 0;
+          days.forEach(d => {
+            const val = getStatus(m.key, stu.id, d.day);
+            if (val) {
+              mTot++;
+              if (val === 'H') { mH++; totH++; }
+              else if (val === 'S') totS++;
+              else if (val === 'I') totI++;
+              else if (val === 'A') totA++;
+            }
+          });
+          const mPct = mTot > 0 ? Math.round((mH / mTot) * 100) + '%' : '-';
+          return `<td class="border border-slate-200 px-2 py-1.5 text-center font-medium ${mTot > 0 ? 'text-slate-800' : 'text-slate-300'}">${mPct}</td>`;
+        }).join('');
+
+        const grandAll = totH + totS + totI + totA;
+        const grandPct = grandAll > 0 ? ((totH / grandAll) * 100).toFixed(1) + '%' : '-';
+
+        html += `
+          <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+            <td class="border border-slate-200 px-2 py-1.5 text-center text-slate-600">${idx + 1}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-center font-mono text-slate-600">${stu.nis}</td>
+            <td class="border border-slate-200 px-3 py-1.5 font-semibold text-slate-800">${stu.name}</td>
+            ${monthCells}
+            <td class="border border-slate-200 px-2 py-1.5 text-center font-bold text-emerald-700 bg-emerald-50/50">${totH}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-center font-bold text-amber-700 bg-amber-50/50">${totS}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-center font-bold text-sky-700 bg-sky-50/50">${totI}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-center font-bold text-rose-700 bg-rose-50/50">${totA}</td>
+            <td class="border border-slate-200 px-2 py-1.5 text-center font-extrabold text-navy-900">${grandPct}</td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody>`;
+      table.innerHTML = html;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAnnualModal() {
+      const modal = document.getElementById('annual-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Modal Kelola Siswa
+    function openStudentModal() {
+      renderStudentListModal();
+      const modal = document.getElementById('student-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById('student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderStudentListModal() {
+      const container = document.getElementById('student-list-container');
+      container.innerHTML = appState.students.map((stu, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-white">
+          <span class="w-7 text-center text-xs font-bold text-slate-500">${idx + 1}.</span>
+          <input type="text" value="${stu.nis}" onchange="updateStudentField('${stu.id}', 'nis', this.value)"
+            class="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          <input type="text" value="${stu.name}" onchange="updateStudentField('${stu.id}', 'name', this.value)"
+            class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          <button onclick="openConfirmModal('delete-student', '${stu.id}')" title="Hapus siswa"
+            class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addStudent(e) {
+      e.preventDefault();
+      const nisInput = document.getElementById('new-nis');
+      const nameInput = document.getElementById('new-name');
+      const nis = nisInput.value.trim();
+      const name = nameInput.value.trim();
+      if (!nis || !name) return;
+
+      appState.students.push({
+        id: 's_' + Date.now(),
+        nis,
+        name
+      });
+      nisInput.value = '';
+      nameInput.value = '';
+      persistState();
+      renderStudentListModal();
+      renderTable();
+      showToast(`Siswa "${name}" berhasil ditambahkan.`, 'success');
+    }
+
+    function updateStudentField(studentId, field, value) {
+      const stu = appState.students.find(s => s.id === studentId);
+      if (stu && value.trim()) {
+        stu[field] = value.trim();
+        persistState();
+        renderTable();
+        showToast('Perubahan data siswa disimpan.', 'success');
+      }
+    }
+
+    // Toast Notification
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-800 text-white border-emerald-600',
+        error: 'bg-rose-800 text-white border-rose-600',
+        info: 'bg-navy-900 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 7. EKSPOR EXCEL (.XLSX) SANGAT RAPI MENGGUNAKAN EXCELJS
+    // =========================================================================
+    function colIndexToLetter(colIdx) {
+      let temp = '';
+      let letter = '';
+      while (colIdx > 0) {
+        temp = (colIdx - 1) % 26;
+        letter = String.fromCharCode(temp + 65) + letter;
+        colIdx = (colIdx - temp - 1) / 26;
+      }
+      return letter;
+    }
+
+    function buildMonthlyWorksheet(workbook, mObj) {
+      const sheetName = mObj.label.replace(' ', '_');
+      const ws = workbook.addWorksheet(sheetName, {
+        views: [{ state: 'frozen', xSplit: 3, ySplit: 8 }],
+        pageSetup: {
+          paperSize: 9, // A4
+          orientation: 'landscape',
+          fitToPage: true,
+          fitToWidth: 1,
+          fitToHeight: 1,
+          margins: { left: 0.3, right: 0.3, top: 0.35, bottom: 0.35, header: 0.15, footer: 0.15 }
+        }
+      });
+
+      const days = getDaysInMonth(mObj.year, mObj.month);
+      const numDays = days.length;
+      // Kolom: 1=No, 2=NIS, 3=Nama, 4..(3+numDays)=Tanggal, 4+numDays=H, 5+numDays=S, 6+numDays=I, 7+numDays=A, 8+numDays=%
+      const totalCols = 3 + numDays + 5;
+      const lastColLetter = colIndexToLetter(totalCols);
+      const firstDateLetter = colIndexToLetter(4);
+      const lastDateLetter = colIndexToLetter(3 + numDays);
+      const colHLetter = colIndexToLetter(4 + numDays);
+      const colSLetter = colIndexToLetter(5 + numDays);
+      const colILetter = colIndexToLetter(6 + numDays);
+      const colALetter = colIndexToLetter(7 + numDays);
+      const colPctLetter = colIndexToLetter(8 + numDays);
+
+      // Set Lebar Kolom Presisi
+      ws.getColumn(1).width = 4.5;  // No
+      ws.getColumn(2).width = 9;    // NIS
+      ws.getColumn(3).width = 33;   // Nama Siswa
+      for (let i = 0; i < numDays; i++) {
+        ws.getColumn(4 + i).width = 3.6;
+      }
+      ws.getColumn(4 + numDays).width = 4.5; // H
+      ws.getColumn(5 + numDays).width = 4.5; // S
+      ws.getColumn(6 + numDays).width = 4.5; // I
+      ws.getColumn(7 + numDays).width = 4.5; // A
+      ws.getColumn(8 + numDays).width = 7.2; // %
+
+      // KOP SURAT RESMI SEKOLAH (Baris 1 - 5)
+      ws.mergeCells(`A1:${lastColLetter}1`);
+      ws.getCell('A1').value = 'YAYASAN PENDIDIKAN BUDI MURNI - SMK BUDI MURNI 2 JAKARTA';
+      ws.getCell('A1').font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FF10243E' } };
+      ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+      ws.getRow(1).height = 22;
+
+      ws.mergeCells(`A2:${lastColLetter}2`);
+      ws.getCell('A2').value = 'Jl. Puri Kembangan No. 2, Kembangan Selatan, Jakarta Barat | Kompetensi Keahlian: Desain Komunikasi Visual (DKV)';
+      ws.getCell('A2').font = { name: 'Calibri', size: 9.5, italic: true, color: { argb: 'FF475569' } };
+      ws.getCell('A2').alignment = { horizontal: 'center', vertical: 'middle' };
+      ws.getRow(2).height = 16;
+
+      ws.mergeCells(`A3:${lastColLetter}3`);
+      ws.getCell('A3').value = `DAFTAR HADIR SISWA KELAS X DKV - TAHUN AJARAN 2026/2027`;
+      ws.getCell('A3').font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF1E3A5F' } };
+      ws.getCell('A3').alignment = { horizontal: 'center', vertical: 'middle' };
+      ws.getCell('A3').border = { bottom: { style: 'double', color: { argb: 'FF10243E' } } };
+      ws.getRow(3).height = 20;
+
+      // Baris 4: Metadata Bulan & Wali Kelas
+      ws.getRow(4).height = 18;
+      ws.getCell('A4').value = `Bulan: ${mObj.label} (${mObj.semester})`;
+      ws.getCell('A4').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+
+      const midColLetter = colIndexToLetter(Math.floor(totalCols / 2));
+      ws.getCell(`${midColLetter}4`).value = `Mata Pelajaran: ${appState.meta.subject || '-'}`;
+      ws.getCell(`${midColLetter}4`).font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+
+      ws.getRow(5).height = 18;
+      ws.getCell('A5').value = `Wali Kelas / Guru: ${appState.meta.teacher || '-'}`;
+      ws.getCell('A5').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+
+      ws.getCell(`${midColLetter}5`).value = `Keterangan: H = Hadir | S = Sakit | I = Izin | A = Alpha`;
+      ws.getCell(`${midColLetter}5`).font = { name: 'Calibri', size: 9.5, italic: true, color: { argb: 'FF334155' } };
+
+      ws.getRow(6).height = 8; // Spasi
+
+      // HEADER TABEL (Baris 7 & Baris 8)
+      const headerFillNavy = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF10243E' } };
+      const headerFillSubNavy = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A5F' } };
+      const headerFillSunday = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF9F1239' } };
+      const headerFillSaturday = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF475569' } };
+      const headerFontWhite = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+      const thinBorder = {
+        top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+        left: { style: 'thin', color: { argb: 'FF94A3B8' } },
+        bottom: { style: 'thin', color: { argb: 'FF94A3B8' } },
+        right: { style: 'thin', color: { argb: 'FF94A3B8' } }
+      };
+
+      ws.mergeCells('A7:A8');
+      ws.getCell('A7').value = 'No';
+      ws.mergeCells('B7:B8');
+      ws.getCell('B7').value = 'NIS';
+      ws.mergeCells('C7:C8');
+      ws.getCell('C7').value = 'Nama Lengkap Siswa';
+
+      ['A7', 'B7', 'C7', 'A8', 'B8', 'C8'].forEach(ref => {
+        const c = ws.getCell(ref);
+        c.fill = headerFillNavy;
+        c.font = headerFontWhite;
+        c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        c.border = thinBorder;
+      });
+
+      // Header Tanggal (Baris 7 = Angka Tanggal, Baris 8 = Nama Hari)
+      days.forEach((d, idx) => {
+        const colIdx = 4 + idx;
+        const cTop = ws.getCell(7, colIdx);
+        const cBot = ws.getCell(8, colIdx);
+
+        cTop.value = d.day;
+        cBot.value = d.dayName;
+
+        const fillToUse = d.isSunday ? headerFillSunday : (d.isSaturday ? headerFillSaturday : headerFillSubNavy);
+        [cTop, cBot].forEach(c => {
+          c.fill = fillToUse;
+          c.font = { name: 'Calibri', size: 8.5, bold: true, color: { argb: 'FFFFFFFF' } };
+          c.alignment = { horizontal: 'center', vertical: 'middle' };
+          c.border = thinBorder;
+        });
+      });
+
+      // Header Rekap Bulanan
+      ws.mergeCells(`${colHLetter}7:${colPctLetter}7`);
+      ws.getCell(`${colHLetter}7`).value = 'REKAPITULASI';
+      for (let c = 4 + numDays; c <= totalCols; c++) {
+        const cellTop = ws.getCell(7, c);
+        cellTop.fill = headerFillNavy;
+        cellTop.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFDE047' } };
+        cellTop.alignment = { horizontal: 'center', vertical: 'middle' };
+        cellTop.border = thinBorder;
+      }
+
+      const rekapHeaders = [
+        { col: 4 + numDays, label: 'H', bg: 'FF065F46' },
+        { col: 5 + numDays, label: 'S', bg: 'FF92400E' },
+        { col: 6 + numDays, label: 'I', bg: 'FF075985' },
+        { col: 7 + numDays, label: 'A', bg: 'FF9F1239' },
+        { col: 8 + numDays, label: '%', bg: 'FF1E293B' }
+      ];
+      rekapHeaders.forEach(rh => {
+        const cell = ws.getCell(8, rh.col);
+        cell.value = rh.label;
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rh.bg } };
+        cell.font = headerFontWhite;
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = thinBorder;
+      });
+
+      ws.getRow(7).height = 18;
+      ws.getRow(8).height = 16;
+
+      // ISI DATA SISWA (Mulai Baris 9)
+      const startRow = 9;
+      appState.students.forEach((stu, sIdx) => {
+        const rowNum = startRow + sIdx;
+        const row = ws.getRow(rowNum);
+        row.height = 17.5;
+        const zebraFill = sIdx % 2 === 1
+          ? { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } }
+          : { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+
+        const cNo = row.getCell(1);
+        cNo.value = sIdx + 1;
+        cNo.alignment = { horizontal: 'center', vertical: 'middle' };
+        cNo.font = { name: 'Calibri', size: 9.5, color: { argb: 'FF334155' } };
+        cNo.fill = zebraFill;
+        cNo.border = thinBorder;
+
+        const cNis = row.getCell(2);
+        cNis.value = stu.nis;
+        cNis.alignment = { horizontal: 'center', vertical: 'middle' };
+        cNis.font = { name: 'Calibri', size: 9.5, color: { argb: 'FF334155' } };
+        cNis.fill = zebraFill;
+        cNis.border = thinBorder;
+
+        const cName = row.getCell(3);
+        cName.value = stu.name;
+        cName.alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+        cName.font = { name: 'Calibri', size: 9.5, bold: false, color: { argb: 'FF0F172A' } };
+        cName.fill = zebraFill;
+        cName.border = thinBorder;
+
+        // Kolom Tanggal
+        days.forEach((d, dIdx) => {
+          const cell = row.getCell(4 + dIdx);
+          const status = getStatus(mObj.key, stu.id, d.day);
+          cell.value = status || '';
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell.border = thinBorder;
+
+          if (status === 'H') {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD1FAE5' } };
+            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FF065F46' } };
+          } else if (status === 'S') {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FF92400E' } };
+          } else if (status === 'I') {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
+            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FF075985' } };
+          } else if (status === 'A') {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE4E6' } };
+            cell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FF9F1239' } };
+          } else if (d.isSunday) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF1F2' } };
+            cell.font = { name: 'Calibri', size: 9 };
+          } else if (d.isSaturday) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+            cell.font = { name: 'Calibri', size: 9 };
+          } else {
+            cell.fill = zebraFill;
+            cell.font = { name: 'Calibri', size: 9 };
+          }
+        });
+
+        // Rumus Excel Aktif untuk Rekap H, S, I, A, %
+        const rangeStr = `${firstDateLetter}${rowNum}:${lastDateLetter}${rowNum}`;
+        const cH = row.getCell(4 + numDays);
+        cH.value = { formula: `COUNTIF(${rangeStr},"H")` };
+        cH.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFECFDF5' } };
+        cH.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FF065F46' } };
+        cH.alignment = { horizontal: 'center', vertical: 'middle' };
+        cH.border = thinBorder;
+
+        const cS = row.getCell(5 + numDays);
+        cS.value = { formula: `COUNTIF(${rangeStr},"S")` };
+        cS.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFBEB' } };
+        cS.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FF92400E' } };
+        cS.alignment = { horizontal: 'center', vertical: 'middle' };
+        cS.border = thinBorder;
+
+        const cI = row.getCell(6 + numDays);
+        cI.value = { formula: `COUNTIF(${rangeStr},"I")` };
+        cI.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F9FF' } };
+        cI.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FF075985' } };
+        cI.alignment = { horizontal: 'center', vertical: 'middle' };
+        cI.border = thinBorder;
+
+        const cA = row.getCell(7 + numDays);
+        cA.value = { formula: `COUNTIF(${rangeStr},"A")` };
+        cA.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF1F2' } };
+        cA.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FF9F1239' } };
+        cA.alignment = { horizontal: 'center', vertical: 'middle' };
+        cA.border = thinBorder;
+
+        const cPct = row.getCell(8 + numDays);
+        cPct.value = {
+          formula: `IF(SUM(${colHLetter}${rowNum}:${colALetter}${rowNum})=0,0,${colHLetter}${rowNum}/SUM(${colHLetter}${rowNum}:${colALetter}${rowNum}))`
+        };
+        cPct.numFmt = '0%';
+        cPct.fill = zebraFill;
+        cPct.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FF10243E' } };
+        cPct.alignment = { horizontal: 'center', vertical: 'middle' };
+        cPct.border = thinBorder;
+      });
+
+      const endRow = startRow + appState.students.length - 1;
+      const totalRowNum = endRow + 1;
+
+      // BARIS TOTAL HADIR HARIAN & REKAP KESELURUHAN
+      const totalRow = ws.getRow(totalRowNum);
+      totalRow.height = 20;
+      ws.mergeCells(`A${totalRowNum}:C${totalRowNum}`);
+      const lblTotal = ws.getCell(`A${totalRowNum}`);
+      lblTotal.value = 'TOTAL SISWA HADIR (H) PER TANGGAL';
+      lblTotal.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FF10243E' } };
+      lblTotal.alignment = { horizontal: 'right', vertical: 'middle' };
+      ['A', 'B', 'C'].forEach(col => {
+        ws.getCell(`${col}${totalRowNum}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        ws.getCell(`${col}${totalRowNum}`).border = thinBorder;
+      });
+
+      days.forEach((d, dIdx) => {
+        const colIdx = 4 + dIdx;
+        const colLet = colIndexToLetter(colIdx);
+        const c = totalRow.getCell(colIdx);
+        c.value = { formula: `COUNTIF(${colLet}${startRow}:${colLet}${endRow},"H")` };
+        c.font = { name: 'Calibri', size: 9, bold: true, color: { argb: d.isSunday ? 'FF9F1239' : 'FF0F172A' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: d.isSunday ? 'FFFFE4E6' : 'FFE2E8F0' } };
+        c.alignment = { horizontal: 'center', vertical: 'middle' };
+        c.border = thinBorder;
+      });
+
+      [colHLetter, colSLetter, colILetter, colALetter].forEach((letCol, idx) => {
+        const cell = totalRow.getCell(4 + numDays + idx);
+        cell.value = { formula: `SUM(${letCol}${startRow}:${letCol}${endRow})` };
+        cell.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FF0F172A' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFCBD5E1' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = thinBorder;
+      });
+
+      const cellAvgPct = totalRow.getCell(8 + numDays);
+      cellAvgPct.value = {
+        formula: `IF(SUM(${colHLetter}${totalRowNum}:${colALetter}${totalRowNum})=0,0,${colHLetter}${totalRowNum}/SUM(${colHLetter}${totalRowNum}:${colALetter}${totalRowNum}))`
+      };
+      cellAvgPct.numFmt = '0.0%';
+      cellAvgPct.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+      cellAvgPct.fill = headerFillNavy;
+      cellAvgPct.alignment = { horizontal: 'center', vertical: 'middle' };
+      cellAvgPct.border = thinBorder;
+
+      // BLOK TANDA TANGAN RESMI DI BAGIAN BAWAH
+      const signStartRow = totalRowNum + 2;
+      const rightSignStartCol = colIndexToLetter(Math.max(4, totalCols - 7));
+
+      ws.getCell(`C${signStartRow}`).value = 'Mengetahui,';
+      ws.getCell(`C${signStartRow}`).font = { name: 'Calibri', size: 10 };
+      ws.getCell(`C${signStartRow + 1}`).value = 'Kepala SMK Budi Murni 2 Jakarta';
+      ws.getCell(`C${signStartRow + 1}`).font = { name: 'Calibri', size: 10, bold: true };
+      ws.getCell(`C${signStartRow + 5}`).value = '( .................................................... )';
+      ws.getCell(`C${signStartRow + 5}`).font = { name: 'Calibri', size: 10, bold: true };
+
+      ws.getCell(`${rightSignStartCol}${signStartRow}`).value = `Jakarta, Akhir ${mObj.label}`;
+      ws.getCell(`${rightSignStartCol}${signStartRow}`).font = { name: 'Calibri', size: 10 };
+      ws.getCell(`${rightSignStartCol}${signStartRow + 1}`).value = 'Wali Kelas X DKV / Guru Pengampu';
+      ws.getCell(`${rightSignStartCol}${signStartRow + 1}`).font = { name: 'Calibri', size: 10, bold: true };
+      ws.getCell(`${rightSignStartCol}${signStartRow + 5}`).value = appState.meta.teacher || 'Mochamad Rizal, M.Pd.';
+      ws.getCell(`${rightSignStartCol}${signStartRow + 5}`).font = { name: 'Calibri', size: 10, bold: true, underline: true };
+
+      return ws;
+    }
+
+    async function exportMonthlyExcel() {
+      try {
+        const mObj = getMonthObj(appState.currentMonthKey);
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'SMK Budi Murni 2 Jakarta';
+        workbook.created = new Date();
+
+        buildMonthlyWorksheet(workbook, mObj);
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const fileName = `Daftar_Hadir_X_DKV_SMK_Budi_Murni_2_${mObj.label.replace(' ', '_')}.xlsx`;
+        saveAs(blob, fileName);
+        showToast(`File Excel "${fileName}" berhasil diunduh!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Terjadi kesalahan saat membuat file Excel.', 'error');
+      }
+    }
+
+    async function exportAnnualExcel() {
+      try {
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'SMK Budi Murni 2 Jakarta';
+        workbook.created = new Date();
+
+        // Buat Sheet Rekap Tahunan di paling depan
+        const wsRekap = workbook.addWorksheet('Rekap_Tahunan', {
+          views: [{ state: 'frozen', xSplit: 3, ySplit: 6 }],
+          pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1 }
+        });
+
+        wsRekap.getColumn(1).width = 5;
+        wsRekap.getColumn(2).width = 10;
+        wsRekap.getColumn(3).width = 34;
+        for (let i = 0; i < MONTHS_PERIOD.length; i++) {
+          wsRekap.getColumn(4 + i).width = 9;
+        }
+        wsRekap.getColumn(17).width = 8;
+        wsRekap.getColumn(18).width = 8;
+        wsRekap.getColumn(19).width = 8;
+        wsRekap.getColumn(20).width = 8;
+        wsRekap.getColumn(21).width = 10;
+
+        wsRekap.mergeCells('A1:U1');
+        wsRekap.getCell('A1').value = 'REKAPITULASI DAFTAR HADIR KELAS X DKV - SMK BUDI MURNI 2 JAKARTA';
+        wsRekap.getCell('A1').font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FF10243E' } };
+        wsRekap.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+
+        wsRekap.mergeCells('A2:U2');
+        wsRekap.getCell('A2').value = `Periode Bulan Juli 2026 s.d. Juli 2027 (Tahun Ajaran 2026/2027) | Wali Kelas: ${appState.meta.teacher}`;
+        wsRekap.getCell('A2').font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF475569' } };
+        wsRekap.getCell('A2').alignment = { horizontal: 'center', vertical: 'middle' };
+
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+          left: { style: 'thin', color: { argb: 'FF94A3B8' } },
+          bottom: { style: 'thin', color: { argb: 'FF94A3B8' } },
+          right: { style: 'thin', color: { argb: 'FF94A3B8' } }
+        };
+
+        const headers = ['No', 'NIS', 'Nama Lengkap Siswa', ...MONTHS_PERIOD.map(m => m.shortLabel), 'H', 'S', 'I', 'A', '% Hadir'];
+        const headerRow = wsRekap.getRow(5);
+        headerRow.height = 22;
+        headers.forEach((h, idx) => {
+          const cell = headerRow.getCell(idx + 1);
+          cell.value = h;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF10243E' } };
+          cell.font = { name: 'Calibri', size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell.border = thinBorder;
+        });
+
+        appState.students.forEach((stu, sIdx) => {
+          const rNum = 6 + sIdx;
+          const row = wsRekap.getRow(rNum);
+          row.height = 18;
+
+          let totH = 0, totS = 0, totI = 0, totA = 0;
+
+          row.getCell(1).value = sIdx + 1;
+          row.getCell(2).value = stu.nis;
+          row.getCell(3).value = stu.name;
+
+          MONTHS_PERIOD.forEach((m, mIdx) => {
+            const days = getDaysInMonth(m.year, m.month);
+            let mH = 0, mTot = 0;
+            days.forEach(d => {
+              const val = getStatus(m.key, stu.id, d.day);
+              if (val) {
+                mTot++;
+                if (val === 'H') { mH++; totH++; }
+                else if (val === 'S') totS++;
+                else if (val === 'I') totI++;
+                else if (val === 'A') totA++;
+              }
+            });
+            const cMonth = row.getCell(4 + mIdx);
+            if (mTot > 0) {
+              cMonth.value = mH / mTot;
+              cMonth.numFmt = '0%';
+            } else {
+              cMonth.value = '-';
+            }
+          });
+
+          row.getCell(17).value = totH;
+          row.getCell(18).value = totS;
+          row.getCell(19).value = totI;
+          row.getCell(20).value = totA;
+          const cTotalPct = row.getCell(21);
+          cTotalPct.value = { formula: `IF(SUM(Q${rNum}:T${rNum})=0,0,Q${rNum}/SUM(Q${rNum}:T${rNum}))` };
+          cTotalPct.numFmt = '0.0%';
+
+          for (let col = 1; col <= 21; col++) {
+            const cell = row.getCell(col);
+            cell.border = thinBorder;
+            cell.font = { name: 'Calibri', size: 9.5, bold: col >= 17, color: { argb: 'FF0F172A' } };
+            cell.alignment = { horizontal: col === 3 ? 'left' : 'center', vertical: 'middle' };
+          }
+        });
+
+        // Tambahkan 13 Tab Bulanan
+        MONTHS_PERIOD.forEach(mObj => {
+          buildMonthlyWorksheet(workbook, mObj);
+        });
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const fileName = 'Daftar_Hadir_Lengkap_13_Bulan_X_DKV_SMK_Budi_Murni_2_2026_2027.xlsx';
+        saveAs(blob, fileName);
+        showToast(`Workbook lengkap 13 bulan berhasil diunduh!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengekspor workbook 13 bulan.', 'error');
+      }
+    }
+
+    // Jalankan Aplikasi saat halaman selesai dimuat
+    window.addEventListener('DOMContentLoaded', initUI);
+  </script>
+</body>
+</html>
